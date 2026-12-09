@@ -68,12 +68,15 @@ def find_entry(identifier, col):
 	return idx, update
 
 if __name__ == "__main__":
-	check_for_database()
+    try:
+        check_for_database()
 
-	load_database()
+        load_database()
 
-	entry, col = ask_for_entry()
+        entry, col = ask_for_entry()
 
-	idx, update = find_entry(entry, col)
+        idx, update = find_entry(entry, col)
 
-	update_entry(idx, update)
+        update_entry(idx, update)
+    except KeyboardInterrupt:
+        pass

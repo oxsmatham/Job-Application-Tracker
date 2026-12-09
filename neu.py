@@ -19,8 +19,7 @@ def add_to_database(
 	Salary,
 	Where
 ):
-	with open(applications_file, "a") as file:
-		file.write("\t".join([Company, Job_Title, Date, Status, Link, CV, Cover_Letter, Location, Salary, Where]) + "\n")
+	with open(applications_file, "a") as file: file.write("\t".join([Company, Job_Title, Date, Status, Link, CV, Cover_Letter, Location, Salary, Where]) + "\n")
 
 	print("")
 	print("=======================")
@@ -106,4 +105,7 @@ def main():
 	
 
 if __name__ == "__main__":
-	main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        pass

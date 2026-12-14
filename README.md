@@ -4,6 +4,8 @@ A Python application built with Streamlit to help you manage and track your job 
 
 ## Preview
 
+View the app [here](https://oxs-job-application-tracker.streamlit.app)
+
 <img src="assets/img1.png" alt="Sankey_Overview" width="100%">
 <img src="assets/img2.png" alt="Pie_Charts" width="100%">
 <img src="assets/img3.png" alt="Stats" width="100%">

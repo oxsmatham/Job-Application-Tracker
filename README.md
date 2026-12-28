@@ -33,6 +33,7 @@ View the app [here](https://oxs-job-application-tracker.streamlit.app)
 ## Requirements
 - streamlit
 - pandas
+- numpy
 
 ## Running the app
 Either use ```python3 run.py show | add | new```

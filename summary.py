@@ -3,6 +3,7 @@
 import pandas as pd
 import shutil
 from datetime import datetime
+import numpy as np
 
 APPLICATIONS_FILE = "job_applications.tsv"
 APPLICATIONS_DF = pd.read_csv(APPLICATIONS_FILE, delimiter = "\t")
@@ -49,10 +50,20 @@ def cover_letter():
     print(f"[{bar}{empty}] {cl_yes_percent:.2f}%")
 
 def barplot():
-    MONTH_NAMES = [
-        "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-        "Jul", "Aug", "Sep", "Okt", "Nov", "Dec"
-    ]
+    MONTH_NAMES = {
+            "01": "Jan",
+            "02": "Feb",
+            "03": "Mar",
+            "04": "Apr",
+            "05": "May",
+            "06": "Jun",
+            "07": "Jul",
+            "08": "Aug",
+            "09": "Sep",
+            "10": "Okt",
+            "11": "Nov",
+            "12": "Dec"
+    }
 
     AXES = [
         [ 1, 2, 3, 4, 5],
@@ -64,13 +75,10 @@ def barplot():
 
 
     # Get data --
-    dates = APPLICATIONS_DF["Date"].value_counts().sort_index()
-    dates_formatted = []
-    for date in dates.index:
-        year, month, day = date.split("-")
-        dates_formatted.append(f"{MONTH_NAMES[int(month) - 1]} {day}")
-
-
+    unique_dates, counts = np.unique(
+        APPLICATIONS_DF["Date"], return_counts = True
+    )
+    dates = pd.Series(unique_dates)
 
     # Get parameters --
     ''' column width = 4 chars, y axis = 3 chars '''
@@ -82,40 +90,40 @@ def barplot():
     )
 
 
-
     # Header line with months --
-    selected_dates = dates_formatted[-num_cols:]
+    selected_dates = dates[-num_cols:]
+    month_string = "--+-"
 
-    months = [ x.split(" ")[0] for x in selected_dates ]
-
-    months_set = set([ x.split(" ")[0] for x in selected_dates ])
-
-    date_counts = {
-        month: 0 for month in months_set
-    }
-    for month in months:
-        date_counts[month] += 1
-    month_string = "--+"
-
-    for month in MONTH_NAMES:
-        if month in date_counts:
-            space = date_counts[month]*4 - 4
-            space_left = int(space/2)
-            space_right = int(space/2)
+    last_month = selected_dates.iloc[0].split("-")[1] if len(selected_dates) else None
+    month_count = 0
+    for key, value in selected_dates.items():
+        this_month = value.split("-")[1]
+        if last_month == this_month:
+            month_count += 1
+        else:
+            month_string = month_string[:-1] + "|"
             
-            month_string += "".join([
-                "-"*space_left,
-                month,
-                "-"*space_right,
-                "|"
-            ])
+            space = 4 * month_count
+            start = int(len(month_string) - space + space / 2 - 2)
+            end = start + 3
+            
+            month_string = month_string[:start] + MONTH_NAMES[last_month] + month_string[end:]
+            month_count = 1
+            
+        month_string += "----"
+        last_month = this_month
 
+    month_string = month_string[:-1] + "|"
+    space = 4 * month_count
+    start = int(len(month_string) - space + space / 2 - 2)
+    end = start + 3
+    month_string = month_string[:start] + MONTH_NAMES[last_month] + month_string[end:]
 
 
     # Select y-axis --
-    selected_values = dates.values[-num_cols:]
-
-    maximum = max(selected_values)
+    counts = counts[-num_cols:]
+    maximum = max(counts)
+    
     thresholds = next(
         (axis for axis in AXES if maximum <= axis[-1]),
         AXES[-1]
@@ -126,7 +134,7 @@ def barplot():
 
     # Create barplot rows --
     cols = []
-    for value in selected_values:
+    for value in counts:
         height = sum(value >= step for step in thresholds)
         
         cells = (
@@ -141,9 +149,9 @@ def barplot():
 
 
     # Footer row with days --
-    days = [ i.split(" ")[1]+"." for i in selected_dates]
+    days = [ i + "." for i in selected_dates]
 
-    days_string = "  |" + "".join(f" {day}" for day in days)
+    days_string = "  |" + "".join(f" {day.split("-")[-1]}" for day in days)
 
 
 

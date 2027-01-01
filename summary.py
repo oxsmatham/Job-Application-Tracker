@@ -1,4 +1,4 @@
-#!/bin/usr/env python3
+#!/usr/bin/env python3
 
 import pandas as pd
 import shutil
@@ -34,15 +34,15 @@ def sankey_view():
     print(f"Interview: {interview_applications}\tApplications today: {today}")
 
 def cover_letter():
-    cl_no = (APPLICATIONS_DF["CL"] == "-").sum()
-    cl_yes = (APPLICATIONS_DF["CL"] != "-").sum()
-    total = cl_no + cl_yes
+    cover_letters = APPLICATIONS_DF["CL"].fillna("").str.strip()
+    cl_yes = (~cover_letters.isin(["","-"])).sum() # ~ inverts the result (True -> False, False -> True)
+    total = len(APPLICATIONS_DF)
     
-    cl_yes_percent = cl_yes / total * 100
+    cl_yes_percent = cl_yes / total * 100 if total else 0
     
     size = WINDOW_SIZE - 2 - 7
     
-    bar_size = int(size / cl_yes_percent)
+    bar_size = int(size * cl_yes_percent / 100)
     bar = "\u25A0"*bar_size
     empty_size = size - bar_size
     empty = "\u25A1"*empty_size
@@ -96,7 +96,7 @@ def barplot():
 
     last_month = selected_dates.iloc[0].split("-")[1] if len(selected_dates) else None
     month_count = 0
-    for key, value in selected_dates.items():
+    for _, value in selected_dates.items():
         this_month = value.split("-")[1]
         if last_month == this_month:
             month_count += 1
@@ -149,17 +149,14 @@ def barplot():
 
 
     # Footer row with days --
-    days = [ i + "." for i in selected_dates]
-
-    days_string = "  |" + "".join(f" {day.split("-")[-1]}" for day in days)
-
+    days_string = "  | " + " ".join(f"{day[-2:]}." for day in selected_dates) + " "
 
 
     # Print barplot --
     print(month_string)
     for label, row in zip(reversed(y_labels), reversed(rows)):
-        print(f"{label}|{''.join(row)}")
-    print("--+" + "-"*(col_width*len(cols)))
+        print(f"{label}|{''.join(row)} ")
+    print("--+" + "-"*(col_width*len(cols)) + "-")
     print(days_string)
 
 
